@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#101629">
+<title>PROJECT DUNGEON</title>
+<style>
+:root{--bg:#0c1222;--panel:#151f35;--panel2:#1c2943;--line:#30415f;--text:#edf3ff;--muted:#a9b8d2;--gold:#f4c96b;--blue:#7bb8ff;--green:#79d6ad;--red:#ff8585}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#1c2b49 0,#0c1222 55%);color:var(--text);font-family:system-ui,-apple-system,"Noto Sans KR",sans-serif;min-height:100vh}
+button,input{font:inherit}button{cursor:pointer;border:1px solid var(--line);border-radius:12px;padding:11px 14px;color:var(--text);background:#253653;font-weight:700;transition:.15s}button:hover{filter:brightness(1.15);transform:translateY(-1px)}button:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.wrap{max-width:1080px;margin:auto;padding:20px 16px 50px}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px}.brand{font-weight:950;letter-spacing:2px;font-size:20px}.brand span{color:var(--gold)}.pill{font-size:12px;color:var(--muted);border:1px solid var(--line);padding:6px 10px;border-radius:99px}
+.hero{padding:28px;border:1px solid #3b4b6b;border-radius:22px;background:linear-gradient(130deg,#273c60,#17243b 55%,#342c4b);position:relative;overflow:hidden}.hero:after{content:"✦";position:absolute;right:7%;top:12%;font-size:110px;color:#ffffff12}.eyebrow{color:var(--gold);font-size:12px;font-weight:900;letter-spacing:2px}.hero h1{font-size:clamp(28px,5vw,48px);margin:8px 0}.hero p{color:#c8d5eb;max-width:650px;line-height:1.7;margin:0}.hero-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}.primary{background:linear-gradient(120deg,#e6b95e,#f0d68b);color:#1a2030;border:0}.ghost{background:#17243b}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0}.stat,.panel,.subject-card,.unit-card{background:linear-gradient(150deg,#1a2740,#131d31);border:1px solid var(--line);border-radius:16px;padding:15px}.stat small{color:var(--muted)}.stat strong{display:block;font-size:23px;margin-top:3px}
+h2{font-size:21px;margin:26px 0 12px}.muted{color:var(--muted)}.subjects{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}.subject-card{position:relative;overflow:hidden;min-height:145px}.subject-card .emoji{font-size:30px}.subject-card h3{margin:7px 0 4px}.subject-card p{margin:0;color:var(--muted);font-size:13px}.subject-card button{margin-top:13px}.subject-card.math{border-color:#6b5a9d}.subject-card.korean{border-color:#537e9c}.subject-card.social{border-color:#927344}.subject-card.science{border-color:#477e71}
+.view{display:none}.view.active{display:block}.back{margin:4px 0 14px;background:transparent}.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}.unit-card h3{margin:0 0 5px}.unit-card p{font-size:13px;color:var(--muted);min-height:38px}.unit-card .meta{font-size:12px;color:var(--gold);margin-bottom:10px}
+.battle-layout{display:grid;grid-template-columns:1.1fr .9fr;gap:14px}.enemy{background:linear-gradient(145deg,#3a2944,#1b233a);border:1px solid #715278;border-radius:18px;padding:20px;text-align:center}.monster{font-size:74px;line-height:1.2}.hpbar{height:12px;border-radius:99px;background:#452d3b;overflow:hidden;margin:8px 0}.hpfill{height:100%;background:linear-gradient(90deg,#ff6e79,#ffad79);width:100%;transition:width .3s}.playerbar{background:#26384e}.playerfill{height:100%;background:linear-gradient(90deg,#57b7a1,#8de0ba);width:100%;transition:width .3s}
+.question{font-size:18px;line-height:1.65;font-weight:750;margin:12px 0}.choices{display:grid;gap:8px}.choices button{text-align:left;background:#202e49}.choices button.correct{border-color:var(--green);background:#214538}.choices button.wrong{border-color:var(--red);background:#4a2934}.feedback{min-height:45px;padding:10px 0;color:var(--muted);line-height:1.5}.skill-row{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.skill-row button{flex:1;min-width:100px}.skill-row button.selected{outline:2px solid var(--gold);background:#4b402b}.tag{display:inline-block;border-radius:99px;padding:4px 8px;font-size:11px;background:#2b3c59;color:#dbe8ff;margin-right:5px}.loot{border:1px solid #8a7447;background:#3a3225;border-radius:14px;padding:15px;margin-top:12px}.footer{text-align:center;color:#7889a7;font-size:12px;margin-top:30px;line-height:1.6}.notice{border:1px solid #5c6b89;background:#19263d;padding:12px 14px;border-radius:12px;color:#cbd8ee;font-size:13px;line-height:1.6;margin-top:14px}
+@media(max-width:680px){.stats{grid-template-columns:repeat(3,1fr)}.stat{padding:11px}.stat strong{font-size:19px}.subjects,.grid,.battle-layout{grid-template-columns:1fr}.hero{padding:22px}.top{align-items:flex-start}.monster{font-size:60px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><div class="brand">PROJECT <span>DUNGEON</span></div><div class="pill">HIGH SCHOOL RPG · DEMO 0.1</div></div>
+
+  <section id="home" class="view active">
+    <div class="hero">
+      <div class="eyebrow">KNOWLEDGE IS YOUR POWER</div>
+      <h1>지식으로 던전을 공략하라.</h1>
+      <p>국어 · 수학 · 사회 · 과학. 단원별 던전에 도전하고, 문제를 해결해 기술을 발동하자. 이 버전은 개인 던전 플레이 테스트용 프로토타입이야.</p>
+      <div class="hero-actions"><button class="primary" onclick="showSubjects()">던전 입장</button><button class="ghost" onclick="showProfile()">내 모험 기록</button></div>
+    </div>
+    <div class="stats">
+      <div class="stat"><small>플레이어</small><strong id="homeName">모험가</strong></div>
+      <div class="stat"><small>누적 경험치</small><strong id="homeXp">0 XP</strong></div>
+      <div class="stat"><small>클리어 던전</small><strong id="homeClears">0회</strong></div>
+    </div>
+    <h2>4대 학문 던전</h2>
+    <div class="subjects">
+      <div class="subject-card korean"><div class="emoji">📚</div><h3>국어 던전</h3><p>문학 · 독서 · 문법 · 화법과 작문</p><button onclick="openSubject('korean')">던전 탐색</button></div>
+      <div class="subject-card math"><div class="emoji">📐</div><h3>수학 던전</h3><p>다항식 · 방정식 · 함수 · 수열 · 확률</p><button onclick="openSubject('math')">던전 탐색</button></div>
+      <div class="subject-card social"><div class="emoji">🏛️</div><h3>사회 던전</h3><p>정치와 법 · 경제 · 사회문화 · 역사 · 지리</p><button onclick="openSubject('social')">던전 탐색</button></div>
+      <div class="subject-card science"><div class="emoji">🧪</div><h3>과학 던전</h3><p>물리 · 화학 · 생명과학 · 지구과학</p><button onclick="openSubject('science')">던전 탐색</button></div>
+    </div>
+    <div class="notice">현재 버전은 브라우저 안에서 실행되는 개인 플레이 데모야. 기록은 이 기기의 브라우저에 저장돼. 친구 초대·실시간 협동·계정 간 저장은 아직 연결되지 않았어.</div>
+  </section>
+
+  <section id="subjects" class="view">
+    <button class="back" onclick="go('home')">← 메인으로</button>
+    <div class="eyebrow" id="subjectEyebrow">DUNGEON</div><h1 id="subjectTitle">던전</h1><p class="muted" id="subjectDesc"></p>
+    <div class="grid" id="unitGrid"></div>
+  </section>
+
+  <section id="battle" class="view">
+    <button class="back" onclick="go('subjects')">← 단원 선택</button>
+    <div class="eyebrow" id="battleLabel">DUNGEON BATTLE</div><h2 id="battleTitle">던전 전투</h2>
+    <div class="battle-layout">
+      <div>
+        <div class="enemy">
+          <div class="tag">MONSTER</div><div class="monster" id="monsterEmoji">👾</div><h3 id="monsterName">던전 수호자</h3>
+          <div class="muted">몬스터 HP</div><div class="hpbar"><div id="enemyHp" class="hpfill"></div></div><strong id="enemyHpText">300 / 300</strong>
+        </div>
+        <div class="panel" style="margin-top:12px">
+          <strong id="playerLabel">모험가</strong><div class="muted">플레이어 HP</div><div class="hpbar playerbar"><div id="playerHp" class="playerfill"></div></div><strong id="playerHpText">100 / 100</strong>
+          <div class="muted" style="margin-top:10px">사용할 기술 선택</div>
+          <div class="skill-row">
+            <button id="skillEasy" onclick="chooseSkill('easy')">기초 타격<br><small>쉬움 · 35 피해</small></button>
+            <button id="skillMid" onclick="chooseSkill('mid')">개념 강타<br><small>보통 · 70 피해</small></button>
+            <button id="skillHard" onclick="chooseSkill('hard')">지식의 심판<br><small>어려움 · 120 피해</small></button>
+          </div>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="tag" id="questionLevel">난이도 · 쉬움</div>
+        <div class="question" id="questionText">기술을 선택하면 문제가 나타나.</div>
+        <div class="choices" id="choices"></div>
+        <div class="feedback" id="feedback">기술을 선택해 전투를 시작해.</div>
+        <button id="nextBtn" class="primary" style="width:100%;display:none" onclick="nextTurn()">다음 턴</button>
+      </div>
+    </div>
+    <div id="result"></div>
+  </section>
+
+  <section id="profile" class="view">
+    <button class="back" onclick="go('home')">← 메인으로</button>
+    <h1>모험 기록</h1><div class="panel"><p>플레이어 이름</p><input id="nameInput" maxlength="12" placeholder="이름 입력" style="width:100%;padding:12px;border-radius:10px;border:1px solid var(--line);background:#0e192c;color:white"><button class="primary" style="margin-top:10px" onclick="saveName()">이름 저장</button><hr style="border-color:var(--line);margin:18px 0"><p>누적 경험치: <strong id="profileXp">0 XP</strong></p><p>던전 클리어: <strong id="profileClears">0회</strong></p><p class="muted" style="font-size:13px">이 기록은 현재 브라우저에만 저장돼.</p></div>
+  </section>
+  <div class="footer">PROJECT DUNGEON · 초기 플레이 테스트 버전<br>문제는 학습용 예시이며, 정식 교육과정 전체를 포함하지 않습니다.</div>
+</div>
+<script>
+const subjects={
+ korean:{name:"국어 던전",desc:"글과 작품을 읽고 의미를 찾아내는 던전.",units:[
+  ["문학의 숲","시와 소설의 표현·화자·서술자 이해","문학"],
+  ["독서의 미궁","인문·사회·과학 글의 핵심 내용 파악","독서"],
+  ["문법의 탑","음운·단어·문장과 국어 규범","문법"],
+  ["표현의 광장","화법·작문·자료의 타당성 판단","화법·작문"]]},
+ math:{name:"수학 던전",desc:"개념을 이해하고 논리적으로 문제를 해결하는 던전.",units:[
+  ["다항식의 회랑","다항식의 연산과 인수분해","다항식"],
+  ["방정식의 성채","방정식과 부등식의 해석","방정식"],
+  ["함수의 미궁","함수의 개념과 그래프 해석","함수"],
+  ["지수와 로그의 탑","지수·로그의 성질과 활용","지수·로그"],
+  ["수열의 계단","등차수열과 등비수열","수열"],
+  ["확률의 정원","경우의 수와 확률의 기초","확률"]]},
+ social:{name:"사회 던전",desc:"인간과 사회, 국가와 세계의 원리를 탐구하는 던전.",units:[
+  ["정치와 법의 성전","민주주의·헌법·국가기관","정치와 법"],
+  ["경제의 시장","수요·공급·시장과 경제생활","경제"],
+  ["사회문화의 미궁","사회화·문화·사회 계층","사회문화"],
+  ["역사의 기록보관소","한국사와 세계사의 흐름","역사"],
+  ["지리의 대지","자연환경·인문환경·지역 이해","지리"]]},
+ science:{name:"과학 던전",desc:"자연현상을 관찰하고 과학적 원리를 밝혀내는 던전.",units:[
+  ["물리의 연구소","운동·힘·에너지의 관계","물리"],
+  ["화학의 연금술실","물질의 구조와 화학 반응","화학"],
+  ["생명의 숲","세포와 생명 시스템·유전","생명과학"],
+  ["지구의 관측소","지구 시스템·대기·해양·우주","지구과학"]]}
+};
+const bank={
+ "다항식":[
+  {q:"x² - 9를 인수분해한 것은?",a:["(x-3)(x+3)","(x-9)(x+1)","(x-3)²","(x+9)(x-1)"],c:0,e:"차이의 제곱 a²-b²=(a-b)(a+b)를 이용해." ,d:1},
+  {q:"(x+2)(x+3)을 전개하면?",a:["x²+5x+6","x²+6x+5","x²+5","x²+6"],c:0,e:"x²+(2+3)x+2×3이야.",d:1},
+  {q:"x²+7x+12의 인수분해로 옳은 것은?",a:["(x+3)(x+4)","(x+2)(x+6)","(x-3)(x-4)","(x+1)(x+12)"],c:0,e:"곱이 12이고 합이 7인 두 수는 3과 4야.",d:2}],
+ "방정식":[
+  {q:"2x+6=14를 만족하는 x는?",a:["2","3","4","5"],c:2,e:"양변에서 6을 빼면 2x=8이야.",d:1},
+  {q:"x²=25의 실근은?",a:["5만","-5만","-5와 5","실근이 없다"],c:2,e:"제곱해서 25가 되는 실수는 -5와 5야.",d:1},
+  {q:"x²-5x+6=0의 두 근의 합은?",a:["2","3","5","6"],c:2,e:"이차방정식 ax²+bx+c=0에서 근의 합은 -b/a야.",d:2}],
+ "함수":[
+  {q:"함수 f(x)=2x+1일 때 f(3)은?",a:["5","6","7","8"],c:2,e:"x에 3을 대입하면 2×3+1=7이야.",d:1},
+  {q:"일차함수 y=-2x+4의 기울기는?",a:["-2","-1","2","4"],c:0,e:"y=ax+b에서 기울기는 x의 계수 a야.",d:1},
+  {q:"함수 y=x²의 그래프에 대한 설명으로 옳은 것은?",a:["y축에 대칭이다","원점에 대칭이다","항상 감소한다","직선이다"],c:0,e:"f(-x)=f(x)이므로 y축 대칭이야.",d:2}],
+ "지수·로그":[
+  {q:"2³의 값은?",a:["6","8","9","12"],c:1,e:"2를 세 번 곱하면 8이야.",d:1},
+  {q:"log₁₀100의 값은?",a:["1","2","10","100"],c:1,e:"10²=100이므로 로그값은 2야.",d:1},
+  {q:"a>0일 때 a⁰의 값은?",a:["0","1","a","-1"],c:1,e:"0이 아닌 밑의 0제곱은 1이야.",d:2}],
+ "수열":[
+  {q:"등차수열 2, 5, 8, 11, …의 공차는?",a:["2","3","5","6"],c:1,e:"연속한 두 항의 차는 3이야.",d:1},
+  {q:"등비수열 3, 6, 12, 24, …의 공비는?",a:["2","3","4","6"],c:0,e:"각 항을 바로 앞 항으로 나누면 2야.",d:1},
+  {q:"첫째항 4, 공차 3인 등차수열의 제5항은?",a:["13","15","16","19"],c:2,e:"a₅=4+(5-1)×3=16이야.",d:2}],
+ "확률":[
+  {q:"동전 한 개를 던질 때 앞면이 나올 확률은?",a:["1/4","1/3","1/2","1"],c:2,e:"앞면과 뒷면 두 결과가 같은 가능성이야.",d:1},
+  {q:"서로 다른 두 주사위를 던질 때 전체 경우의 수는?",a:["12","24","36","48"],c:2,e:"각 주사위가 6가지이므로 6×6=36이야.",d:1},
+  {q:"서로 다른 두 주사위를 던져 눈의 합이 7일 경우의 수는?",a:["4","5","6","7"],c:2,e:"(1,6),(2,5),(3,4),(4,3),(5,2),(6,1)의 6가지야.",d:2}],
+ "정치와 법":[
+  {q:"대한민국 헌법상 주권은 누구에게 있는가?",a:["대통령","국회","국민","법원"],c:2,e:"대한민국 헌법 제1조 제2항은 주권이 국민에게 있음을 규정해.",d:1},
+  {q:"국가 권력을 입법·행정·사법으로 나누는 원리는?",a:["법치주의","권력 분립","지방자치","국민투표"],c:1,e:"권력 집중을 막기 위한 권력 분립 원리야.",d:1},
+  {q:"국회가 담당하는 국가 권력은?",a:["입법","행정","사법","외교재판"],c:0,e:"국회는 법률을 제정·개정하는 입법기관이야.",d:2}],
+ "경제":[
+  {q:"일반적으로 가격이 상승하면 수요량은 어떻게 되는가?",a:["증가한다","감소한다","항상 일정하다","0이 된다"],c:1,e:"다른 조건이 일정할 때 가격과 수요량은 반대 방향으로 움직여.",d:1},
+  {q:"상품을 추가로 한 단위 소비할 때 얻는 만족은?",a:["평균 비용","한계 효용","고정 비용","기회비용"],c:1,e:"추가 한 단위에서 얻는 효용을 한계 효용이라고 해.",d:2}],
+ "사회문화":[
+  {q:"사회 구성원이 사회의 규범과 가치를 배우는 과정은?",a:["사회화","일탈","갈등","이동"],c:0,e:"사회화는 사회생활에 필요한 규범과 가치를 습득하는 과정이야.",d:1},
+  {q:"한 사회의 구성원이 공유하는 생활 양식과 사고방식은?",a:["문화","법률","인구","자연환경"],c:0,e:"문화는 한 사회 구성원이 공유하는 생활 양식 전반을 뜻해.",d:2}],
+ "역사":[
+  {q:"조선의 건국 연도는?",a:["918년","1392년","1443년","1592년"],c:1,e:"이성계가 1392년에 조선을 건국했어.",d:1},
+  {q:"훈민정음이 반포된 해는?",a:["1392년","1443년","1446년","1592년"],c:2,e:"1443년에 창제되고 1446년에 반포되었어.",d:2}],
+ "지리":[
+  {q:"위도 0°에 해당하는 선은?",a:["본초 자오선","적도","북회귀선","날짜 변경선"],c:1,e:"적도는 위도 0°를 지나는 선이야.",d:1},
+  {q:"일반적으로 해안 지역이 내륙보다 연교차가 작은 주된 이유는?",a:["고도가 높아서","바다의 비열이 커서","위도가 낮아서","바람이 없어서"],c:1,e:"바다는 비열이 커서 천천히 데워지고 천천히 식어.",d:2}],
+ "물리":[
+  {q:"속력을 구하는 기본 식은?",a:["시간÷거리","거리÷시간","질량×가속도","힘÷시간"],c:1,e:"속력=이동 거리÷걸린 시간이야.",d:1},
+  {q:"질량 2kg인 물체에 3m/s²의 가속도가 생겼다. 알짜힘은?",a:["1.5N","5N","6N","9N"],c:2,e:"뉴턴 운동 제2법칙 F=ma이므로 2×3=6N이야.",d:2}],
+ "화학":[
+  {q:"물(H₂O)을 이루는 원소는?",a:["수소와 산소","탄소와 산소","수소와 질소","나트륨과 염소"],c:0,e:"화학식 H₂O는 수소 원자 2개와 산소 원자 1개를 뜻해.",d:1},
+  {q:"원자핵을 구성하는 입자는?",a:["전자와 양성자","양성자와 중성자","전자와 중성자","전자만"],c:1,e:"원자핵은 양성자와 중성자로 이루어져 있어.",d:2}],
+ "생명과학":[
+  {q:"세포에서 유전 정보를 저장하는 주요 물질은?",a:["DNA","포도당","지방산","물"],c:0,e:"DNA는 유전 정보를 저장하는 핵산이야.",d:1},
+  {q:"광합성이 주로 일어나는 세포 소기관은?",a:["미토콘드리아","리보솜","엽록체","골지체"],c:2,e:"엽록체의 엽록소가 빛에너지를 흡수해 광합성을 해.",d:2}],
+ "지구과학":[
+  {q:"지구 대기에서 가장 큰 비율을 차지하는 기체는?",a:["산소","질소","이산화탄소","아르곤"],c:1,e:"대기의 약 78%는 질소야.",d:1},
+  {q:"태양계 행성 중 태양에서 가장 가까운 행성은?",a:["금성","지구","수성","화성"],c:2,e:"수성은 태양에 가장 가까운 행성이야.",d:2}],
+ "문학":[
+  {q:"시에서 말하는 이, 즉 시적 상황과 정서를 전달하는 존재는?",a:["시적 화자","작가의 친구","독자","편집자"],c:0,e:"시적 화자는 시 속에서 정서와 생각을 전달하는 목소리야.",d:1},
+  {q:"소설에서 사건을 전달하는 목소리 또는 존재는?",a:["운율","서술자","운율적 표현","갈등"],c:1,e:"서술자는 작품 속 사건과 인물을 독자에게 전달해.",d:2}],
+ "독서":[
+  {q:"설명문을 읽을 때 중심 내용을 파악하는 데 가장 적절한 방법은?",a:["모든 문장을 같은 비중으로 외운다","문단별 중심 문장과 핵심어를 찾는다","제목만 읽고 판단한다","낯선 단어를 모두 건너뛴다"],c:1,e:"문단의 중심 내용과 핵심어 사이의 관계를 파악하는 것이 좋아.",d:1}],
+ "문법":[
+  {q:"'꽃이'에서 조사 '이'의 품사는?",a:["명사","동사","조사","부사"],c:2,e:"'이'는 체언 뒤에 붙어 문장 성분을 나타내는 조사야.",d:1}],
+ "화법·작문":[
+  {q:"주장을 뒷받침하기 위해 구체적인 사례나 통계를 제시하는 주된 목적은?",a:["논거를 보강하기 위해","주제를 숨기기 위해","문장을 길게 만들기 위해","반론을 무시하기 위해"],c:0,e:"구체적인 근거는 주장의 타당성과 설득력을 높여.",d:1}]
+};
+let player={name:"모험가",xp:0,clears:0};
+try{player={...player,...JSON.parse(localStorage.getItem("pd-save")||"{}")}}catch(e){}
+let currentSubject="",currentUnit="",enemy=300,enemyMax=300,hp=100,hpMax=100,skill="easy",question=null,answered=false,turn=0;
+const $=id=>document.getElementById(id);
+function save(){localStorage.setItem("pd-save",JSON.stringify(player));refresh()}
+function refresh(){$("homeName").textContent=player.name;$("homeXp").textContent=player.xp+" XP";$("homeClears").textContent=player.clears+"회";if($("profileXp")){$("profileXp").textContent=player.xp+" XP";$("profileClears").textContent=player.clears+"회"}}
+function go(id){document.querySelectorAll(".view").forEach(v=>v.classList.remove("active"));$(id).classList.add("active");window.scrollTo(0,0);refresh()}
+function showSubjects(){go("home");document.querySelector(".subjects").scrollIntoView({behavior:"smooth"})}
+function showProfile(){$("nameInput").value=player.name;go("profile")}
+function saveName(){let n=$("nameInput").value.trim();if(n)player.name=n;save();go("home")}
+function openSubject(key){currentSubject=key;let s=subjects[key];$("subjectTitle").textContent=s.name;$("subjectDesc").textContent=s.desc;$("subjectEyebrow").textContent="SUBJECT DUNGEON";$("unitGrid").innerHTML=s.units.map((u,i)=>`<div class="unit-card"><div class="meta">UNIT DUNGEON · ${String(i+1).padStart(2,"0")}</div><h3>${u[0]}</h3><p>${u[1]}</p><span class="tag">${u[2]}</span><button onclick="startDungeon('${u[2]}','${u[0]}')">입장하기</button></div>`).join("");go("subjects")}
+function startDungeon(topic,title){currentUnit=topic;$("battleTitle").textContent=title;$("battleLabel").textContent=subjects[currentSubject].name+" · SOLO";enemyMax=300;enemy=300;hpMax=100;hp=100;turn=0;$("result").innerHTML="";$("choices").innerHTML="";$("questionText").textContent="기술을 선택하면 문제가 출제돼."; $("feedback").textContent="난이도에 맞는 기술을 선택해."; $("nextBtn").style.display="none";$("monsterName").textContent=title+" 수호자";$("monsterEmoji").textContent="👾";updateBars();go("battle")}
+function chooseSkill(s){if(answered)return;skill=s;["Easy","Mid","Hard"].forEach(x=>$("skill"+x).classList.remove("selected"));$("skill"+({easy:"Easy",mid:"Mid",hard:"Hard"}[s])).classList.add("selected");let pool=bank[currentUnit]||bank["함수"];question=pool[Math.floor(Math.random()*pool.length)];let level={easy:"쉬움",mid:"보통",hard:"어려움"}[s];$("questionLevel").textContent="난이도 · "+level;$("questionText").textContent=question.q;$("choices").innerHTML=question.a.map((a,i)=>`<button onclick="answer(${i})">${i+1}. ${a}</button>`).join("");$("feedback").textContent="정답을 선택해 기술을 발동하자.";$("nextBtn").style.display="none";answered=false}
+function answer(i){if(answered||!question)return;answered=true;let buttons=[...$("choices").children];buttons.forEach((b,j)=>{b.disabled=true;if(j===question.c)b.classList.add("correct");if(j===i&&i!==question.c)b.classList.add("wrong")});let damage={easy:35,mid:70,hard:120}[skill];if(i===question.c){enemy=Math.max(0,enemy-damage);player.xp+=({easy:8,mid:15,hard:25}[skill]);$("feedback").innerHTML=`<span style="color:var(--green)">정답! 기술 발동 성공!</span><br>${damage}의 피해를 주었다. ${question.e}`;if(enemy<=0){player.clears++;player.xp+=50;save();$("result").innerHTML=`<div class="loot"><strong>🏆 던전 클리어!</strong><p>수호자를 물리쳤어. 경험치 보너스 +50 XP</p><p>보상: <strong>지식의 파편</strong> ×1 (프로토타입 보상)</p><button class="primary" onclick="openSubject(currentSubject)">다른 단원 도전</button></div>`;$("nextBtn").style.display="none"}else{$("feedback").innerHTML+=`<br><span class="muted">몬스터의 남은 HP: ${enemy}/${enemyMax}</span>`;$("nextBtn").style.display="inline-block"}}else{let dmg=skill==="hard"?24:skill==="mid"?17:10;hp=Math.max(0,hp-dmg);$("feedback").innerHTML=`<span style="color:var(--red)">오답! 기술이 발동하지 않았어.</span><br>${dmg}의 피해를 받았다. 정답 해설: ${question.e}`;if(hp<=0){$("result").innerHTML=`<div class="loot"><strong>전투 실패</strong><p>체력이 모두 소진됐어. 다시 도전해 보자.</p><button class="primary" onclick="startDungeon(currentUnit,$('battleTitle').textContent)">재도전</button></div>`}else{$("nextBtn").style.display="inline-block"}}updateBars();save()}
+function nextTurn(){if(enemy<=0||hp<=0)return;turn++;question=null;answered=false;$("questionText").textContent="다음 턴이야. 사용할 기술을 선택해.";$("questionLevel").textContent="기술 선택 대기";$("choices").innerHTML="";$("feedback").textContent="난이도에 맞는 기술을 선택해.";$("nextBtn").style.display="none";["Easy","Mid","Hard"].forEach(x=>$("skill"+x).classList.remove("selected"))}
+function updateBars(){$("enemyHp").style.width=(enemy/enemyMax*100)+"%";$("enemyHpText").textContent=enemy+" / "+enemyMax;$("playerHp").style.width=(hp/hpMax*100)+"%";$("playerHpText").textContent=hp+" / "+hpMax;$("playerLabel").textContent=player.name}
+refresh();
+</script>
+</body>
+</html>
